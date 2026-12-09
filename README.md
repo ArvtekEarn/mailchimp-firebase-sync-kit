@@ -1,6 +1,8 @@
 # mailchimp-firebase-sync-kit
 
-[![ci](https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/actions/workflows/ci.yml)
+[![ci](https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/mailchimp-firebase-sync-kit)](https://www.npmjs.com/package/mailchimp-firebase-sync-kit)
+
+**Docs: https://arvtekearn.github.io/mailchimp-firebase-sync-kit/** · [10-minute migration](https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/) · ["Runtime nodejs18 is decommissioned" fix](https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/) · [Alternatives](https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/)
 
 A maintained replacement for the **Manage Marketing with Mailchimp** Firebase Extension (`mailchimp/mailchimp-firebase-sync`),
 shipped as ordinary Cloud Functions you deploy from your own repo. Same settings, same function names, same behaviour:
@@ -27,7 +29,7 @@ What's different from the extension 0.5.4:
 
 Everything else is the extension's code, unchanged, with its tests (58) passing.
 
-> Status: 0.1.0, not yet on npm. Unit, smoke and emulator integration tests pass (see [Tests](#tests)); not yet run
+> Status: 0.1.0 on [npm](https://www.npmjs.com/package/mailchimp-firebase-sync-kit). Unit, smoke and emulator integration tests pass (see [Tests](#tests)); not yet run
 > against a real Mailchimp account by us: try it on a staging project or a test audience first.
 
 ## Migrate from the extension in 10 minutes

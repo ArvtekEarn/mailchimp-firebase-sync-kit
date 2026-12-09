@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Maintained replacement for the 'Manage Marketing with Mailchimp' Firebase Extension (mailchimp-firebase-sync), as a Firebase function kit: same settings and function names, firebase-functions 7, Node 24",
   "license": "Apache-2.0",
+  "homepage": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit.git"
@@ -19,7 +20,13 @@
     "cloud-functions",
     "email-marketing",
     "function-kit",
-    "firebase-function-kit"
+    "firebase-function-kit",
+    "firebase-extension",
+    "firebase-extension-replacement",
+    "mailchimp-extension",
+    "manage-marketing-with-mailchimp",
+    "firebase-functions",
+    "function-kits"
   ],
   "main": "src/index.js",
   "files": [
