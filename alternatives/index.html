@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alternatives to the Firebase Mailchimp extension (mailchimp-firebase-sync)</title>
+<meta name="description" content="Every way off Manage Marketing with Mailchimp for Firebase compared: patch it, this kit, your own function, no-code connectors, or another email tool&#x27;s extension.">
+<link rel="canonical" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">
+<meta property="og:type" content="article"><meta property="og:title" content="Alternatives to the Firebase Mailchimp extension (mailchimp-firebase-sync)">
+<meta property="og:description" content="Every way off Manage Marketing with Mailchimp for Firebase compared: patch it, this kit, your own function, no-code connectors, or another email tool&#x27;s extension."><meta property="og:url" content="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#007c89;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#4fc3cf;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+code{background:var(--code);padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Alternatives to the Firebase Mailchimp extension (mailchimp-firebase-sync)", "description": "Every way off Manage Marketing with Mailchimp for Firebase compared: patch it, this kit, your own function, no-code connectors, or another email tool's extension.", "url": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a><nav><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">Home</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">Node 18 error</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Alternatives to the Firebase Mailchimp extension</h1>
+<p class="lead">Ways to keep Firebase users and Firestore data flowing into Mailchimp now that the extension is stuck
+on Node 18 and Extensions shut down on 31 March 2027. Disclosure: we maintain the kit; the trade-offs below are meant
+to be fair.</p>
+<table>
+<tr><th>Option</th><th>Drop-in?</th><th>Work</th><th>Trade-offs</th></tr>
+<tr><td>Leave the installed extension running</td><td>&mdash;</td><td>None now</td><td>Already can't be reconfigured or
+reinstalled (Node 18); frozen and not exportable after 31 Mar 2027; logs your key</td></tr>
+<tr><td><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a> (this)</td><td>Yes: same settings and function names</td>
+<td>~10 minutes</td><td>Community-maintained, young (0.1.0); not yet run against a real Mailchimp account by us</td></tr>
+<tr><td>Patch and self-install the extension (<a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">fix 2</a>)</td><td>Yes</td>
+<td>~1 hour</td><td>Works only until 31 Mar 2027; old Mailchimp SDK; you maintain it</td></tr>
+<tr><td>Fork it into your own function kit (<a href="https://firebase.google.com/docs/extensions/users/migrate">Google's guide</a>)</td><td>Yes</td><td>Hours</td>
+<td>Full control; you redo what the kit did (runtime, SDK, tests) and maintain it</td></tr>
+<tr><td>Your own Cloud Function calling the Mailchimp API</td><td>No</td><td>1&ndash;2 hours for sign-ups only</td>
+<td>Simplest for sign-ups; tags, merge fields and events are more code</td></tr>
+<tr><td>No-code connectors (e.g. Zapier's Firebase/Firestore + Mailchimp templates)</td><td>No</td><td>Minutes</td>
+<td>Outside your project; priced per task on their plans; polling, not triggers</td></tr>
+<tr><td>Mailchimp-side or another email tool</td><td>No</td><td>Varies</td><td>Mailchimp publishes no Firebase function
+kit; switching tools means a new integration anyway</td></tr>
+</table>
+<p>If you use the Stripe or Twilio extensions too: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">exit kits for those</a>.</p>
+
+<p class="help"><strong>Stuck migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/issues/new">GitHub</a> with your setup (instance id, region, which of the three Firestore handlers you use). Never paste your API key.</p>
+</main>
+<footer>Community fork of the Manage Marketing with Mailchimp Firebase Extension (Apache-2.0). Not affiliated with
+Mailchimp, Intuit, Firebase or Google. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>
+&middot; Also: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Stripe extension kit</a></footer>
+</body></html>

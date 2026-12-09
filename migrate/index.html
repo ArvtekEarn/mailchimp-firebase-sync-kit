@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migrate from the Firebase Mailchimp extension to a function kit in 10 minutes</title>
+<meta name="description" content="Step by step: firebase ext:export --mode functions, add mailchimp-firebase-sync-kit as a codebase with the prefix ext-mailchimp-firebase-sync, swap, check, rollback. Same settings and function names.">
+<link rel="canonical" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">
+<meta property="og:type" content="article"><meta property="og:title" content="Migrate from the Firebase Mailchimp extension to a function kit in 10 minutes">
+<meta property="og:description" content="Step by step: firebase ext:export --mode functions, add mailchimp-firebase-sync-kit as a codebase with the prefix ext-mailchimp-firebase-sync, swap, check, rollback. Same settings and function names."><meta property="og:url" content="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#007c89;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#4fc3cf;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+code{background:var(--code);padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate from the Firebase Mailchimp extension to a function kit in 10 minutes", "description": "Step by step: firebase ext:export --mode functions, add mailchimp-firebase-sync-kit as a codebase with the prefix ext-mailchimp-firebase-sync, swap, check, rollback. Same settings and function names.", "url": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a><nav><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">Home</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">Node 18 error</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Migrate from the Mailchimp extension in 10 minutes</h1>
+<p class="lead">You keep your settings and your function names. The only thing you write is a 6-line
+<code>package.json</code> and a one-line <code>index.js</code>.</p>
+<p>You need firebase-tools &ge; 15.38 and the project on the Blaze plan (it already is if the extension runs).
+The steps assume the default instance id <code>mailchimp-firebase-sync</code>; use yours if you renamed it
+(<code>firebase ext:list</code>). If your install <em>failed</em> with the Node 18 error, there is nothing to export:
+see <a href="#fresh">fresh install</a>.</p>
+<p><strong>The trick:</strong> the codebase gets the prefix <code>ext-mailchimp-firebase-sync</code>, so the five
+functions get exactly the extension's names (<code>ext-mailchimp-firebase-sync-addUserToList</code>, <code>ext-mailchimp-firebase-sync-removeUserFromList</code>, <code>ext-mailchimp-firebase-sync-memberTagsHandler</code>, <code>ext-mailchimp-firebase-sync-mergeFieldsHandler</code>, <code>ext-mailchimp-firebase-sync-memberEventsHandler</code>). Because the names are the same, the extension must be
+uninstalled before the kit deploys (step 4): plan a gap of 2&ndash;5 minutes.</p>
+
+<h2>1. Export the extension's config</h2>
+<pre><code>firebase experiments:enable extMigrationFeatures
+firebase ext:export --mode functions --instance mailchimp-firebase-sync --outputDir mailchimp-sync</code></pre>
+<p>You get <code>mailchimp-sync/.env.&lt;project-id&gt;</code> with <code>MAILCHIMP_API_KEY</code>,
+<code>MAILCHIMP_AUDIENCE_ID</code>, <code>MAILCHIMP_CONTACT_STATUS</code>, <code>MAILCHIMP_RETRY_ATTEMPTS</code>, the
+three <code>..._WATCH_PATH</code> and three <code>..._CONFIG</code> values, and the region. The kit reads exactly these
+names. Keep a copy of this file: it is also your rollback. It contains your API key: don't commit it to a public repo.</p>
+
+<h2>2. Add the kit as a codebase</h2>
+<p>In <code>mailchimp-sync/</code>, a <code>package.json</code>:</p>
+<pre><code>{
+  "name": "mailchimp-sync",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "24" },
+  "dependencies": { "mailchimp-firebase-sync-kit": "^0.1.0" }
+}</code></pre>
+<p>and an <code>index.js</code>:</p>
+<pre><code>module.exports = require('mailchimp-firebase-sync-kit');</code></pre>
+<p>Then <code>cd mailchimp-sync &amp;&amp; npm install</code>.</p>
+
+<h2>3. Register it in firebase.json</h2>
+<pre><code>"functions": [
+  { "source": "functions", "codebase": "default" },
+  { "source": "mailchimp-sync", "codebase": "mailchimp-sync", "prefix": "ext-mailchimp-firebase-sync" }
+]</code></pre>
+
+<h2>4. Swap: uninstall the extension, deploy the kit</h2>
+<pre><code>firebase ext:uninstall mailchimp-firebase-sync
+firebase deploy --only functions:mailchimp-sync</code></pre>
+
+<h2>5. Check (2 minutes)</h2>
+<p>Sign up a test user in your app and see them appear in the audience; write a document in your tags collection;
+then:</p>
+<pre><code>firebase functions:log --only ext-mailchimp-firebase-sync-addUserToList</code></pre>
+
+<h2>During the gap</h2>
+<p>Between the uninstall and the end of the deploy, users who sign up are not added to Mailchimp and Firestore writes
+are not synced. Re-save those documents afterwards, or add those users by hand (Firebase console &rarr; Authentication,
+sort by created date).</p>
+
+<h2>Optional: move the API key to Secret Manager</h2>
+<p>Delete the <code>MAILCHIMP_API_KEY=</code> line from the <code>.env</code>, run
+<code>firebase functions:secrets:set MAILCHIMP_API_KEY</code>, paste the key, and deploy again. The kit binds the secret
+automatically when the <code>.env</code> doesn't set the key.</p>
+
+<h2 id="fresh">Fresh install (no extension, or the install failed)</h2>
+<p>Do steps 2 and 3, then write <code>mailchimp-sync/.env</code> yourself with the names above (at least
+<code>MAILCHIMP_AUDIENCE_ID</code>; the other settings have the extension's defaults, see the
+<a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit#settings">settings table</a>), set the key as a secret, and deploy. Drop the <code>prefix</code> if you
+don't need the old function names. If a failed install left an instance in an errored state, remove it first with
+<code>firebase ext:uninstall mailchimp-firebase-sync</code>.</p>
+
+<h2>Rollback</h2>
+<p>Delete the kit's functions and reinstall the extension with the values from the <code>.env</code> you kept:</p>
+<pre><code>firebase functions:delete --force ext-mailchimp-firebase-sync-addUserToList ext-mailchimp-firebase-sync-removeUserFromList ext-mailchimp-firebase-sync-memberTagsHandler ext-mailchimp-firebase-sync-mergeFieldsHandler ext-mailchimp-firebase-sync-memberEventsHandler
+firebase ext:install mailchimp/mailchimp-firebase-sync</code></pre>
+<p>Honest caveat: the reinstall itself fails today on the Node 18 runtime (<a href="https://github.com/mailchimp/Firebase/issues/84">#84</a>), and extensions
+can no longer be installed after 31 March 2027. Test on a staging project first rather than counting on rollback.</p>
+
+<p class="help"><strong>Stuck migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/issues/new">GitHub</a> with your setup (instance id, region, which of the three Firestore handlers you use). Never paste your API key.</p>
+</main>
+<footer>Community fork of the Manage Marketing with Mailchimp Firebase Extension (Apache-2.0). Not affiliated with
+Mailchimp, Intuit, Firebase or Google. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>
+&middot; Also: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Stripe extension kit</a></footer>
+</body></html>

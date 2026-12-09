@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebase Extensions shutdown (31 March 2027) and the Mailchimp extension</title>
+<meta name="description" content="What happens to Manage Marketing with Mailchimp (mailchimp-firebase-sync) when Firebase Extensions shut down on 31 March 2027, whether there is an official replacement, and how to move before the export tool goes away.">
+<link rel="canonical" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">
+<meta property="og:type" content="article"><meta property="og:title" content="Firebase Extensions shutdown (31 March 2027) and the Mailchimp extension">
+<meta property="og:description" content="What happens to Manage Marketing with Mailchimp (mailchimp-firebase-sync) when Firebase Extensions shut down on 31 March 2027, whether there is an official replacement, and how to move before the export tool goes away."><meta property="og:url" content="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#007c89;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#4fc3cf;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+code{background:var(--code);padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Extensions shutdown (31 March 2027) and the Mailchimp extension", "description": "What happens to Manage Marketing with Mailchimp (mailchimp-firebase-sync) when Firebase Extensions shut down on 31 March 2027, whether there is an official replacement, and how to move before the export tool goes away.", "url": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a><nav><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">Home</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">Node 18 error</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Firebase Extensions shutdown and the Mailchimp extension</h1>
+<p class="lead">&ldquo;The Firebase Extensions service is deprecated and will shut down on March 31, 2027&rdquo;
+(<a href="https://firebase.google.com/docs/extensions/faq-and-troubleshooting">Firebase FAQ</a>). Here is what that means for <code>mailchimp/mailchimp-firebase-sync</code>.</p>
+
+<h2>After 31 March 2027</h2>
+<table>
+<tr><th></th><th>Extension left as is</th><th>Kit</th></tr>
+<tr><td>Keeps syncing users</td><td>Yes, if it is still deployed</td><td>Yes</td></tr>
+<tr><td>Change audience, contact status, a tag or merge field mapping</td><td>Impossible (already impossible today: Node 18)</td><td>Edit <code>.env</code>, redeploy</td></tr>
+<tr><td>Rotate a leaked Mailchimp key</td><td>Impossible</td><td>Edit the secret, redeploy</td></tr>
+<tr><td>Uninstall</td><td>&ldquo;you will lose all ability to update, reconfigure, or uninstall these extensions&rdquo; (FAQ)</td><td><code>firebase functions:delete</code></td></tr>
+<tr><td>Export your config to migrate</td><td>Gone: the FAQ says you also lose &ldquo;the ability to download your existing extension configurations&rdquo;</td><td>&mdash;</td></tr>
+</table>
+<p>The last row is why moving before the deadline is cheaper: today <code>firebase ext:export --mode functions</code>
+writes your settings into a ready folder; afterwards you would rebuild them by hand.</p>
+
+<h2>Is there an official replacement?</h2>
+<p>No. The extension's Hub page says: &ldquo;No publisher authored function kit replacement for this extension is
+available&rdquo;, and recommends forking the extension and maintaining it yourself as a function kit
+(<a href="https://extensions.dev/extensions/mailchimp/mailchimp-firebase-sync">extensions.dev</a>). Mailchimp has not answered the Node 18 issue in over a year
+(<a href="https://github.com/mailchimp/Firebase/issues/84">#84</a>). Google's migration guide says &ldquo;Google doesn't validate or advertise unofficial
+replacements, but if you find one … you can use these migration guides to migrate to it&rdquo;
+(<a href="https://firebase.google.com/docs/extensions/users/migrate">firebase.google.com</a>).</p>
+<p>This kit is such a fork, already done: the extension's code (Apache-2.0) as a function kit, maintained, on Node 24.
+<a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate in 10 minutes &rarr;</a></p>
+
+<h2>Using it with Google's own migration tool</h2>
+<p><code>firebase ext:export --mode functions</code> (step 1 of the <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">migration</a>) is Google's
+tool; the kit simply reads the files it writes.</p>
+
+<p class="help"><strong>Stuck migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/issues/new">GitHub</a> with your setup (instance id, region, which of the three Firestore handlers you use). Never paste your API key.</p>
+</main>
+<footer>Community fork of the Manage Marketing with Mailchimp Firebase Extension (Apache-2.0). Not affiliated with
+Mailchimp, Intuit, Firebase or Google. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>
+&middot; Also: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Stripe extension kit</a></footer>
+</body></html>

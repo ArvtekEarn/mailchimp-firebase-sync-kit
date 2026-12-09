@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mailchimp Firebase extension: &quot;Runtime nodejs18 is decommissioned&quot; error, and the fix</title>
+<meta name="description" content="Why installing or reconfiguring the Manage Marketing with Mailchimp Firebase Extension fails with DEPLOYS_NOT_ALLOWED Runtime nodejs18 is decommissioned, and three ways to fix it.">
+<link rel="canonical" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">
+<meta property="og:type" content="article"><meta property="og:title" content="Mailchimp Firebase extension: &quot;Runtime nodejs18 is decommissioned&quot; error, and the fix">
+<meta property="og:description" content="Why installing or reconfiguring the Manage Marketing with Mailchimp Firebase Extension fails with DEPLOYS_NOT_ALLOWED Runtime nodejs18 is decommissioned, and three ways to fix it."><meta property="og:url" content="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#007c89;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#4fc3cf;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+code{background:var(--code);padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mailchimp Firebase extension: \"Runtime nodejs18 is decommissioned\" error, and the fix", "description": "Why installing or reconfiguring the Manage Marketing with Mailchimp Firebase Extension fails with DEPLOYS_NOT_ALLOWED Runtime nodejs18 is decommissioned, and three ways to fix it.", "url": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a><nav><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">Home</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">Node 18 error</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a></nav></header>
+<main>
+
+<h1>&ldquo;Runtime nodejs18 is decommissioned&rdquo;: fixing the Mailchimp extension</h1>
+<p class="lead">If you install, update or reconfigure the Manage Marketing with Mailchimp extension, every function
+fails with:</p>
+<pre><code>Runtime validation errors: [error_code: DEPLOYS_NOT_ALLOWED message: &quot;Runtime nodejs18 is decommissioned and no longer allowed. Please use the latest Node.js runtime for Cloud Functions.&quot;]</code></pre>
+<p>or, in the console, &ldquo;Failed to create 1st Gen function: runtime validation errors: Runtime nodejs18 is
+decommissioned and no longer allowed&rdquo; (<a href="https://github.com/mailchimp/Firebase/issues/86">#86</a>).</p>
+
+<h2>Why</h2>
+<p>The extension's <code>extension.yaml</code> declares <code>runtime: nodejs18</code> for all five functions (version
+0.5.4, the latest). Google decommissioned Node.js 18 on Cloud Functions on 30 October 2025
+(<a href="https://cloud.google.com/functions/docs/runtime-support">runtime support schedule</a>): no new deploys on it. The runtime is set by the publisher, not by
+you, so nothing in your project can override it. The issue has been open since November 2025 (<a href="https://github.com/mailchimp/Firebase/issues/84">#84</a>),
+a Node upgrade PR (<a href="https://github.com/mailchimp/Firebase/pull/85">#85</a>) is unmerged, and the repo has had no commit since January 2024.</p>
+<p>An extension that was installed <em>before</em> the cut-off is generally still running: decommissioning blocks
+deploys, not running functions. But you cannot change its settings, rotate the Mailchimp key, or reinstall it.</p>
+
+<h2>Fix 1: replace it with the kit (10 minutes)</h2>
+<p>This kit is the extension's own code on Node 24, deployed as a normal functions codebase, with the same settings and
+function names. <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migration steps</a>; if your install failed and there is nothing to migrate,
+use the <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/#fresh">fresh install</a>.</p>
+
+<h2>Fix 2: patch the extension yourself</h2>
+<p>Clone <a href="https://github.com/mailchimp/Firebase">mailchimp/Firebase</a>, change <code>runtime: nodejs18</code> to a supported runtime in
+<code>extension.yaml</code> (and the dependencies that need it), and install from your local copy with
+<code>firebase ext:install ./path/to/extension</code>. It works until 31 March 2027, after which extensions can no
+longer be installed or reconfigured, so you would migrate twice. Also keep in mind its Mailchimp SDK
+(<code>@mailchimp/mailchimp_marketing</code> 3.0.80) has not been released since 2022.</p>
+
+<h2>Fix 3: write your own function</h2>
+<p>Several people in <a href="https://github.com/mailchimp/Firebase/issues/84">#84</a> did this: an <code>onCreate</code> Auth trigger that calls Mailchimp's
+<code>POST /lists/{list_id}/members</code>. Fine if you only need sign-ups; the tags, merge fields and events handlers are
+more work, which is what the kit keeps for you.</p>
+<p>More options, including no-code ones: <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">alternatives</a>.</p>
+
+<p class="help"><strong>Stuck migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/issues/new">GitHub</a> with your setup (instance id, region, which of the three Firestore handlers you use). Never paste your API key.</p>
+</main>
+<footer>Community fork of the Manage Marketing with Mailchimp Firebase Extension (Apache-2.0). Not affiliated with
+Mailchimp, Intuit, Firebase or Google. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>
+&middot; Also: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Stripe extension kit</a></footer>
+</body></html>

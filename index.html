@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebase Mailchimp extension broken or shutting down: drop-in replacement for mailchimp-firebase-sync</title>
+<meta name="description" content="Replacement for the Manage Marketing with Mailchimp Firebase Extension (mailchimp-firebase-sync), which fails on the decommissioned Node.js 18 runtime and stops being manageable on 31 March 2027. Same settings and function names, Node 24, open source.">
+<link rel="canonical" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">
+<meta property="og:type" content="article"><meta property="og:title" content="Firebase Mailchimp extension broken or shutting down: drop-in replacement for mailchimp-firebase-sync">
+<meta property="og:description" content="Replacement for the Manage Marketing with Mailchimp Firebase Extension (mailchimp-firebase-sync), which fails on the decommissioned Node.js 18 runtime and stops being manageable on 31 March 2027. Same settings and function names, Node 24, open source."><meta property="og:url" content="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#007c89;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#4fc3cf;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+code{background:var(--code);padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Mailchimp extension broken or shutting down: drop-in replacement for mailchimp-firebase-sync", "description": "Replacement for the Manage Marketing with Mailchimp Firebase Extension (mailchimp-firebase-sync), which fails on the decommissioned Node.js 18 runtime and stops being manageable on 31 March 2027. Same settings and function names, Node 24, open source.", "url": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/", "dateModified": "2026-12-09"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "mailchimp-firebase-sync-kit", "codeRepository": "https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit", "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "JavaScript", "runtimePlatform": "Node.js 24"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a><nav><a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">Home</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/migrate/">Migrate</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/node-18-runtime-error/">Node 18 error</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a></nav></header>
+<main>
+
+<h1>A drop-in replacement for the Firebase Mailchimp extension</h1>
+<p class="lead">The <strong>Manage Marketing with Mailchimp</strong> extension (<code>mailchimp/mailchimp-firebase-sync</code>)
+no longer installs or reconfigures, because it still runs on Node.js 18. This is the same code as ordinary Cloud
+Functions you deploy from your own repo, on Node 24: new Firebase Auth users join your Mailchimp audience, deleted
+users leave it, and Firestore writes update member tags, merge fields and events, exactly as before.</p>
+<p class="cta"><a href="migrate/">10-minute migration</a><a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">GitHub</a><a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a></p>
+
+<h2>Why it exists</h2>
+<ul>
+<li><strong>It fails today.</strong> Installing or reconfiguring the extension returns
+<code>Runtime nodejs18 is decommissioned and no longer allowed</code> (<a href="https://github.com/mailchimp/Firebase/issues/84">mailchimp/Firebase#84</a>, open
+since November 2025; <a href="https://github.com/mailchimp/Firebase/issues/86">#86</a>). A pull request that upgrades Node (<a href="https://github.com/mailchimp/Firebase/pull/85">#85</a>) has not been
+merged; the last commit on the extension is from January 2024. <a href="node-18-runtime-error/">The fix &rarr;</a></li>
+<li><strong>Extensions are shutting down.</strong> &ldquo;The Firebase Extensions service is deprecated and will shut
+down on March 31, 2027&rdquo; (<a href="https://firebase.google.com/docs/extensions/faq-and-troubleshooting">Firebase FAQ</a>), and the extension's Hub page says &ldquo;No
+publisher authored function kit replacement for this extension is available&rdquo; (<a href="https://extensions.dev/extensions/mailchimp/mailchimp-firebase-sync">extensions.dev</a>).
+<a href="extensions-shutdown/">What that means for you &rarr;</a></li>
+<li><strong>It logs your API key.</strong> The extension logs its whole configuration at every cold start, Mailchimp key
+included. The kit masks it.</li>
+</ul>
+
+<h2>What stays the same</h2>
+<ul>
+<li>The settings: the same names and values, read from the <code>.env</code> that <code>firebase ext:export</code> writes
+(<code>MAILCHIMP_API_KEY</code>, <code>MAILCHIMP_AUDIENCE_ID</code>, <code>MAILCHIMP_CONTACT_STATUS</code>, the three
+watch paths and the three JSON configs).</li>
+<li>The function names: <code>ext-mailchimp-firebase-sync-addUserToList</code>, <code>ext-mailchimp-firebase-sync-removeUserFromList</code>, <code>ext-mailchimp-firebase-sync-memberTagsHandler</code>, <code>ext-mailchimp-firebase-sync-mergeFieldsHandler</code>, <code>ext-mailchimp-firebase-sync-memberEventsHandler</code>.</li>
+<li>The behaviour: the extension's 58 unit tests pass unchanged on the kit.</li>
+</ul>
+
+<h2>What changed</h2>
+<ul>
+<li>Node 24, firebase-functions 7, firebase-admin 14.</li>
+<li>The Mailchimp API is called with Node's <code>fetch</code> (the same five requests) instead of
+<code>@mailchimp/mailchimp_marketing</code> 3.0.80 (last release 2022). <code>npm audit</code>: 0 vulnerabilities.</li>
+<li>&ldquo;Member Exists&rdquo; is logged as info, not as an error.</li>
+<li>The API key can stay in the <code>.env</code> or move to Secret Manager.</li>
+</ul>
+
+<h2>Pages</h2>
+<ul>
+<li><a href="migrate/">Migrate from the extension in 10 minutes</a> (with rollback).</li>
+<li><a href="node-18-runtime-error/">&ldquo;Runtime nodejs18 is decommissioned&rdquo;: the fix</a>.</li>
+<li><a href="extensions-shutdown/">Firebase Extensions shutdown: what happens to the Mailchimp extension</a>.</li>
+<li><a href="alternatives/">Alternatives</a>: every way off the extension, compared.</li>
+<li><a href="faq/">FAQ</a>.</li>
+</ul>
+
+<h2>Status</h2>
+<p>Version 0.1.0 on <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>, Apache-2.0 like the extension. 78 unit tests, a deploy smoke test and 8
+end-to-end tests on the Firebase Emulator Suite against a fake Mailchimp API pass in <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/actions">CI</a>.
+Not yet run by us against a real Mailchimp account: try it on a staging project or a test audience first, and report
+anything odd on GitHub.</p>
+<p>Also moving off the Stripe or Twilio extension? See <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">the other exit kits</a>.</p>
+
+<p class="help"><strong>Stuck migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit/issues/new">GitHub</a> with your setup (instance id, region, which of the three Firestore handlers you use). Never paste your API key.</p>
+</main>
+<footer>Community fork of the Manage Marketing with Mailchimp Firebase Extension (Apache-2.0). Not affiliated with
+Mailchimp, Intuit, Firebase or Google. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a>
+&middot; Also: <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Stripe extension kit</a></footer>
+</body></html>
