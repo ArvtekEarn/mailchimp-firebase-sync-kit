@@ -1,0 +1,11 @@
+Copyright 2026 ArvtekEarn contributors.
+
+This product is a modified version of the "Manage Marketing with Mailchimp" Firebase Extension
+(mailchimp-firebase-sync 0.5.4, https://github.com/mailchimp/Firebase, commit a9d2887),
+Copyright 2019 Google LLC, published by Mailchimp, licensed under the Apache License, Version 2.0.
+Changes: packaged as a Firebase function kit; firebase-functions 7 / firebase-admin 14 (modular API);
+Node 24; a fetch-based Mailchimp client (src/mailchimp.js) replaces @mailchimp/mailchimp_marketing;
+region and trigger paths as in extension.yaml; API key from .env or Secret Manager, configured on first
+use; API key masked in the startup log; "Member Exists" errors recognised; defaults for missing settings.
+docs/CONFIGURATION.md is copied from the extension's README.
+Not affiliated with or endorsed by Mailchimp, Intuit or Google.
