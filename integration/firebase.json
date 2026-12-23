@@ -1,10 +1,9 @@
 {
   "functions": [
     {
-      "source": "..",
+      "source": "codebase",
       "codebase": "kit",
-      "ignore": ["node_modules", "integration", "tests", ".git"],
-      "prefix": "ext-mailchimp-firebase-sync"
+      "ignore": ["node_modules", "*.tgz"]
     }
   ],
   "emulators": {

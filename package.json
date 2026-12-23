@@ -1,6 +1,6 @@
 {
   "name": "mailchimp-firebase-sync-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Maintained replacement for the 'Manage Marketing with Mailchimp' Firebase Extension (mailchimp-firebase-sync), as a Firebase function kit: same settings and function names, firebase-functions 7, Node 24",
   "license": "Apache-2.0",
   "homepage": "https://arvtekearn.github.io/mailchimp-firebase-sync-kit/",

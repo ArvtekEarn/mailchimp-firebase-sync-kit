@@ -27,3 +27,21 @@ for (const [name, type] of Object.entries(expected)) {
 }
 assert.match(kit.memberTagsHandler.__endpoint.eventTrigger.eventFilters.resource, /documents\/registrations\/\{documentId\}$/);
 console.log(`smoke ok: ${found.length} functions`);
+
+// The names the Firebase SDK reports to the CLI (`firebase deploy`, emulator) for the README's index.js.
+const fs = require("fs"), os = require("os"), path = require("path");
+const { loadStack } = require(path.join(__dirname, "../node_modules/firebase-functions/lib/runtime/loader.js"));
+(async () => {
+  for (const id of ["mailchimp-firebase-sync", "renamed-instance-2"]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-smoke-"));
+    fs.writeFileSync(path.join(dir, "index.js"), `module.exports = require(${JSON.stringify(path.join(__dirname, "../src/index.js"))}).withExtensionNames("${id}");`);
+    const { endpoints } = await loadStack(dir);
+    assert.deepStrictEqual(Object.keys(endpoints).sort(), Object.keys(expected).map((n) => `ext-${id}-${n}`).sort());
+    // The runtime finds each function by walking its dotted entry point.
+    for (const ep of Object.values(endpoints)) {
+      assert.strictEqual(typeof ep.entryPoint.split(".").reduce((m, k) => m[k], require(dir)), "function", ep.entryPoint);
+    }
+    fs.rmSync(dir, { recursive: true });
+  }
+  console.log("smoke ok: withExtensionNames() gives the extension's function names");
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -30,11 +30,11 @@ const forMember = (e) => (list) => list.filter((c) => c.path.includes(md5(e)) ||
 
 beforeEach(async () => { await fetch(`${MC}/__calls`, { method: "DELETE" }); });
 
-test("deployed under the extension's names (codebase prefix), in the .env's region", async () => {
+test("deployed under the extension's names, in the .env's region", async () => {
   // The functions emulator's /backends endpoint (used by its UI) lists the loaded triggers.
   const text = await (await fetch("http://127.0.0.1:5001/backends")).text();
   for (const fn of ["addUserToList", "removeUserFromList", "memberTagsHandler", "mergeFieldsHandler", "memberEventsHandler"]) {
-    expect(text).toContain(`ext-mailchimp-firebase-sync-${fn}`);
+    expect(text).toContain(`ext-${process.env.INSTANCE_ID || "mailchimp-firebase-sync"}-${fn}`);
   }
   expect(text).toContain("us-central1");
 });

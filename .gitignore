@@ -2,3 +2,5 @@ node_modules/
 .env.local
 .secret.local
 *.log
+integration/codebase/
+integration/firebase.prefix.json

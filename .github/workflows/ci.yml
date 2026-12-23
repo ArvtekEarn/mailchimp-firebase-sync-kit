@@ -21,6 +21,19 @@ jobs:
   integration:
     # Emulator Suite (auth, firestore, functions) + integration/fake-mailchimp.js: no Mailchimp account.
     runs-on: ubuntu-latest
+    # firebase-tools 15.40.0 (last 15.x, Java 21) and 16.0.1 (Java 25), pinned; `prefix` in firebase.json, the guide
+    # before 0.2.0, only exists on 15.x.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tools: 15.40.0, java: 21, names: helper }
+          - { tools: 16.0.1, java: 25, names: helper }
+          - { tools: 15.40.0, java: 21, names: prefix }
+    name: integration (firebase-tools ${{ matrix.tools }}, ${{ matrix.names }})
+    env:
+      FIREBASE_TOOLS_VERSION: ${{ matrix.tools }}
+      NAMES: ${{ matrix.names }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +43,6 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ matrix.java }}
       - run: npm ci
       - run: npm run test:integration

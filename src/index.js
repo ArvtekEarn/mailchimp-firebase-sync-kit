@@ -31,6 +31,7 @@ const validation = require("./validation");
 
 let config = require("./config");
 const logs = require("./logs");
+const { nestUnderExtensionNames } = require("./extensionNames");
 
 const CONFIG_PARAMS = Object.freeze({
   mailchimpMemberTags: validation.validateTagConfig,
@@ -564,3 +565,8 @@ exports.memberEventsHandler = fns.firestore.document(watchDocument(config.mailch
 exports.processConfig = processConfig;
 // Kit change: exported for tests; not deployed (Firebase deploys only CloudFunction exports).
 Object.defineProperty(exports, "__kit", { enumerable: false, value: { watchDocument, SECRET_NAMES, region } });
+
+// Kit addition (0.2.0): the same functions under the extension's names, for the codebase's index.js:
+//   module.exports = require("mailchimp-firebase-sync-kit").withExtensionNames("mailchimp-firebase-sync");
+// Not deployed itself (Firebase deploys only exports that carry an __endpoint).
+exports.withExtensionNames = (instanceId) => nestUnderExtensionNames(exports, instanceId);
